@@ -1,0 +1,41 @@
+---
+import type { TechItem } from "../data/profile";
+
+interface Props {
+  items: TechItem[];
+}
+const { items } = Astro.props;
+
+const colorByCat: Record<TechItem["category"], string> = {
+  langage: "text-yellow",
+  web: "text-pink",
+  outil: "text-green",
+};
+
+// Dupliqué 2x pour une boucle infinie fluide
+const track = [...items, ...items];
+---
+
+<div class="marquee py-2" aria-label="Carrousel des langages et outils">
+  <div class="marquee-track">
+    {
+      track.map((item, idx) => (
+        <div
+          class="flex w-44 shrink-0 flex-col items-center justify-between rounded-sm border border-border bg-surface px-3 py-3 text-center transition-colors hover:border-fg/60"
+          aria-hidden={idx >= items.length ? "true" : undefined}
+        >
+          <div class="flex h-20 items-center justify-center">
+            <pre
+              class:list={["text-left text-[11px] leading-[1.15]", colorByCat[item.category]]}
+              aria-hidden="true"
+            >{item.ascii.replace(/^\n|\n$/g, "")}</pre>
+          </div>
+          <div class="mt-2 w-full border-t border-border pt-2">
+            <p class="text-sm font-medium text-hi">{item.name}</p>
+            <p class="mt-0.5 text-[11px] text-dim">{item.category}</p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>

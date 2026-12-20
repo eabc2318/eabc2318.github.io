@@ -1,0 +1,23 @@
+---
+import "../styles/global.css";
+import { profile } from "../data/profile";
+
+const title = `${profile.name} — ${profile.title}`;
+const description = `Portfolio de ${profile.name}, ${profile.formation} à l'${profile.school}.`;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-bg text-sm leading-relaxed text-fg antialiased sm:text-[15px]">
+    <slot />
+  </body>
+</html>

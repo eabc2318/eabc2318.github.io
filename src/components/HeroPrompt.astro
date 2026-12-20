@@ -1,0 +1,228 @@
+---
+import { profile } from "../data/profile";
+
+const quickCmds = ["help", "whoami", "skills", "projets", "contact", "clear"];
+---
+
+<div class="w-full max-w-2xl rounded-sm border border-border bg-surface text-left">
+  <!-- Barre titre terminal -->
+  <div class="flex items-center justify-between border-b border-border px-3.5 py-2 text-xs text-dim">
+    <span class="text-fg">{profile.handle}@{profile.host}:~</span>
+    <span class="text-green">ready</span>
+  </div>
+
+  <!-- Sortie + champ de commande -->
+  <div id="hero-term" class="max-h-52 min-h-28 cursor-text overflow-y-auto px-3.5 py-3 text-xs leading-relaxed sm:text-sm">
+    <div id="hero-term-out" class="whitespace-pre-wrap break-words" aria-live="polite">
+      <p class="text-fg">
+        Tape <span class="text-hi">help</span> (ou clique une commande ci-dessous) — ou scroll pour explorer.
+      </p>
+    </div>
+
+    <form id="hero-term-form" class="mt-2 flex items-center gap-2" autocomplete="off">
+      <label for="hero-term-input" class="shrink-0 text-green">
+        {profile.handle}@{profile.host}:~$
+      </label>
+      <input
+        id="hero-term-input"
+        type="text"
+        placeholder="help"
+        class="w-full bg-transparent text-hi caret-yellow outline-none placeholder:text-dim"
+        spellcheck="false"
+        autocapitalize="off"
+        aria-label="Invite de commande"
+      />
+    </form>
+  </div>
+
+  <!-- Raccourcis cliquables -->
+  <div class="flex flex-wrap items-center gap-1.5 border-t border-border px-3.5 py-2 text-xs">
+    <span class="mr-1 text-dim">cmd:</span>
+    {
+      quickCmds.map((cmd) => (
+        <button
+          type="button"
+          data-cmd={cmd}
+          class="cursor-pointer rounded-sm border border-border bg-bg px-2 py-0.5 text-fg transition-colors hover:border-fg hover:text-hi"
+        >
+          {cmd}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { profile, techStack, schoolProjects, personalProjects } from "../data/profile";
+
+  const term = document.getElementById("hero-term")!;
+  const out = document.getElementById("hero-term-out")!;
+  const form = document.getElementById("hero-term-form") as HTMLFormElement;
+  const input = document.getElementById("hero-term-input") as HTMLInputElement;
+  const prompt = `${profile.handle}@${profile.host}:~$`;
+
+  const history: string[] = [];
+  let hIndex = 0;
+
+  const esc = (s: string) =>
+    s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  const print = (html: string, cls = "") => {
+    const div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.innerHTML = html;
+    out.appendChild(div);
+    term.scrollTop = term.scrollHeight;
+  };
+
+  const sections = ["about", "skills", "projets", "contact"];
+
+  const commands: Record<string, { desc: string; run: (args: string[]) => void }> = {
+    help: {
+      desc: "liste les commandes",
+      run: () =>
+        print(
+          Object.entries(commands)
+            .map(([k, v]) => `  <span class="text-yellow">${k.padEnd(9)}</span> ${v.desc}`)
+            .join("\n"),
+        ),
+    },
+    whoami: {
+      desc: "infos rapides",
+      run: () =>
+        print(
+          `<span class="text-hi font-medium">${esc(profile.name)}</span> — ${esc(profile.title)}\n` +
+            `${esc(profile.formation)} · ${esc(profile.school)}\n` +
+            `Statut : <span class="text-green">${esc(profile.status)}</span>`,
+        ),
+    },
+    about: {
+      desc: "à propos de moi",
+      run: () =>
+        print(
+          `${esc(profile.tagline)}\n` +
+            profile.highlights.map((h) => `<span class="text-green">[✓]</span> ${esc(h)}`).join("\n"),
+        ),
+    },
+    skills: {
+      desc: "langages & outils",
+      run: () => {
+        const cats = ["langage", "web", "outil"] as const;
+        const labels = { langage: "Langages", web: "Web", outil: "Outils" };
+        print(
+          cats
+            .map((cat) => {
+              const items = techStack.filter((t) => t.category === cat).map((t) => esc(t.name));
+              return `<span class="text-yellow">${labels[cat].padEnd(9)}</span> : ${items.join(", ")}`;
+            })
+            .join("\n"),
+        );
+      },
+    },
+    projets: {
+      desc: "mes projets (scolaires & perso)",
+      run: () => {
+        const fmt = (list: typeof schoolProjects) =>
+          list
+            .map(
+              (p, i) =>
+                `  <span class="text-hi">[0${i + 1}] ${esc(p.name)}</span>${p.badge ? ` <span class="text-yellow">[${esc(p.badge)}]</span>` : ""} <span class="text-dim">(${esc(p.stack.join(", "))})</span> — ${esc(p.desc)}`,
+            )
+            .join("\n");
+        print(
+          `<span class="text-green"># Projets scolaires</span>\n${fmt(schoolProjects)}\n\n` +
+            `<span class="text-pink"># Projets perso &amp; micro-entreprise</span>\n${fmt(personalProjects)}`,
+        );
+      },
+    },
+    contact: {
+      desc: "liens de contact",
+      run: () =>
+        print(
+          `email    : <a class="text-hi underline" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>\n` +
+            `github   : <a class="text-hi underline" href="${esc(profile.github)}" target="_blank" rel="noopener">${esc(profile.github)}</a>\n` +
+            `linkedin : <a class="text-hi underline" href="${esc(profile.linkedin)}" target="_blank" rel="noopener">${esc(profile.linkedin)}</a>`,
+        ),
+    },
+    cv: {
+      desc: "ouvre le CV",
+      run: () => {
+        window.open(profile.cv, "_blank", "noopener");
+        print(`Ouverture de <span class="text-hi">${esc(profile.cv)}</span>...`);
+      },
+    },
+    cd: {
+      desc: "cd &lt;section&gt; : aller à une section",
+      run: ([target]) => {
+        const t = (target ?? "").replace(/\/$/, "");
+        if (!t || t === "~") {
+          window.scrollTo({ top: 0 });
+          return;
+        }
+        if (!sections.includes(t)) {
+          print(`cd: ${esc(t)}: section introuvable (${sections.join(", ")})`, "text-pink");
+          return;
+        }
+        document.getElementById(t)?.scrollIntoView();
+        print(`→ #${esc(t)}`, "text-green");
+      },
+    },
+    clear: {
+      desc: "nettoie la console",
+      run: () => {
+        out.innerHTML = "";
+      },
+    },
+  };
+
+  const run = (raw: string) => {
+    const line = raw.trim();
+    if (!line) return;
+    print(`<span class="text-green">${esc(prompt)}</span> <span class="text-hi">${esc(line)}</span>`);
+    history.push(line);
+    hIndex = history.length;
+    const [cmd, ...args] = line.split(/\s+/);
+    const c = commands[cmd.toLowerCase()];
+    if (c) c.run(args);
+    else print(`${esc(cmd)}: commande introuvable. Tape <span class="text-yellow">help</span>.`, "text-pink");
+  };
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    run(input.value);
+    input.value = "";
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp" && hIndex > 0) {
+      input.value = history[--hIndex];
+      e.preventDefault();
+    } else if (e.key === "ArrowDown") {
+      hIndex = Math.min(hIndex + 1, history.length);
+      input.value = history[hIndex] ?? "";
+      e.preventDefault();
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const match = Object.keys(commands).filter((k) => k.startsWith(input.value.toLowerCase()));
+      if (match.length === 1) input.value = match[0];
+      else if (match.length > 1) print(match.join("  "), "text-dim");
+    } else if (e.key === "l" && e.ctrlKey) {
+      e.preventDefault();
+      out.innerHTML = "";
+    }
+  });
+
+  term.addEventListener("click", () => {
+    if (!window.getSelection()?.toString()) input.focus();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-cmd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.cmd;
+      if (cmd) {
+        run(cmd);
+        input.focus();
+      }
+    });
+  });
+</script>

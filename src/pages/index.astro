@@ -1,0 +1,227 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HeroPrompt from "../components/HeroPrompt.astro";
+import TechCarousel from "../components/TechCarousel.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { profile, banner, techStack, schoolProjects, personalProjects } from "../data/profile";
+
+const navLinks = [
+  { href: "#about", label: "About" },
+  { href: "#skills", label: "Skills" },
+  { href: "#projets", label: "Projets" },
+  { href: "#contact", label: "Contact" },
+  { href: profile.cv, label: "CV", external: true },
+];
+---
+
+<Layout>
+  <!-- Barre supérieure sobre -->
+  <header class="border-b border-border/70 bg-bg/90">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 text-xs sm:px-8">
+      <a href="#top" class="font-medium text-hi">
+        <span class="text-green">{profile.handle}@{profile.host}</span><span class="text-dim">:~$</span>
+      </a>
+      <div class="flex items-center gap-3">
+        {
+          profile.wip && (
+            <span class="border border-yellow/60 px-2 py-0.5 text-[11px] text-yellow">
+              [{profile.wip}]
+            </span>
+          )
+        }
+        <span class="text-green">{profile.status}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 pb-24 sm:px-8">
+    <!-- HERO -->
+    <section
+      id="top"
+      class="flex min-h-[80vh] flex-col items-center justify-center gap-6 py-12 text-center"
+      aria-label="Accueil"
+    >
+      <div>
+        <h1 class="sr-only">{profile.name}</h1>
+        <pre
+          class="mx-auto inline-block text-left text-[9px] leading-[1.1] text-hi sm:text-xs"
+          role="img"
+          aria-label={profile.name}>{banner.replace(/^\n|\n$/g, "")}</pre>
+        <p class="mt-3 text-xs tracking-[0.26em] text-yellow uppercase">
+          BUT Informatique · Aix-en-Provence
+        </p>
+        {
+          profile.wip && (
+            <p class="mt-2 text-xs text-dim">
+              // portfolio {profile.wip.toLowerCase()}
+            </p>
+          )
+        }
+      </div>
+
+      <p class="max-w-xl text-sm text-fg sm:text-base">{profile.tagline}</p>
+
+      <!-- Boutons de navigation façon kew -->
+      <nav class="flex flex-wrap justify-center gap-2" aria-label="Navigation principale">
+        {
+          navLinks.map((link) => (
+            <a
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener" : undefined}
+              class="rounded-sm border border-border bg-surface px-3.5 py-1 text-xs font-medium text-hi transition-colors hover:border-fg hover:text-yellow sm:text-sm"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Invite de commande interactive -->
+      <div class="mt-2 flex w-full justify-center">
+        <HeroPrompt />
+      </div>
+
+      <a href="#about" class="mt-2 text-xs text-dim transition-colors hover:text-hi">
+        ↓ scroll pour explorer
+      </a>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="scroll-mt-8 border-t border-border py-14" aria-label="À propos">
+      <h2 class="mb-6 text-lg font-bold text-hi">
+        <span class="font-normal text-yellow">#</span> À propos
+      </h2>
+
+      <div class="grid gap-8 md:grid-cols-2">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dt class="text-dim">Formation</dt>
+          <dd class="text-hi">{profile.formation}</dd>
+          <dt class="text-dim">École</dt>
+          <dd class="text-hi">{profile.school}</dd>
+          <dt class="text-dim">Statut</dt>
+          <dd class="text-green">{profile.status}</dd>
+        </dl>
+
+        <ul class="space-y-2.5 text-sm">
+          {
+            profile.highlights.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <span class="shrink-0 text-green" aria-hidden="true">[✓]</span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- CARROUSEL ASCII DES LANGAGES & OUTILS -->
+    <section id="skills" class="scroll-mt-8 border-t border-border py-14" aria-label="Langages et outils">
+      <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-bold text-hi">
+          <span class="font-normal text-yellow">#</span> Langages &amp; Outils
+        </h2>
+        <p class="text-xs text-dim">
+          <span class="text-yellow">■ langage</span> · <span class="text-pink">■ web</span> ·
+          <span class="text-green">■ outil</span>
+        </p>
+      </div>
+
+      <TechCarousel items={techStack} />
+    </section>
+
+    <!-- BOÎTES PROJETS -->
+    <section id="projets" class="scroll-mt-8 border-t border-border py-14" aria-label="Projets">
+      <h2 class="mb-8 text-lg font-bold text-hi">
+        <span class="font-normal text-yellow">#</span> Projets
+      </h2>
+
+      <div class="space-y-10">
+        <div>
+          <h3 class="mb-4 text-xs tracking-widest text-green uppercase">// Projets scolaires · BUT Informatique</h3>
+          <div class="grid gap-5 md:grid-cols-2">
+            {schoolProjects.map((project, index) => <ProjectCard project={project} index={index} />)}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="mb-4 text-xs tracking-widest text-pink uppercase">// Projets personnels &amp; micro-entreprise</h3>
+          <div class="grid gap-5 md:grid-cols-2">
+            {personalProjects.map((project, index) => <ProjectCard project={project} index={index} />)}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="scroll-mt-8 border-t border-border py-14" aria-label="Contact">
+      <h2 class="mb-5 text-lg font-bold text-hi">
+        <span class="font-normal text-yellow">#</span> Contact
+      </h2>
+
+      <div class="flex flex-wrap gap-2.5 text-sm">
+        <a
+          href={`mailto:${profile.email}`}
+          class="rounded-sm border border-border bg-surface px-4 py-1.5 text-hi transition-colors hover:border-green hover:text-green"
+        >
+          <span class="text-dim">[E]</span> {profile.email}
+        </a>
+        <a
+          href={profile.github}
+          target="_blank"
+          rel="noopener"
+          class="rounded-sm border border-border bg-surface px-4 py-1.5 text-hi transition-colors hover:border-yellow hover:text-yellow"
+        >
+          <span class="text-dim">[G]</span> GitHub ↗
+        </a>
+        <a
+          href={profile.linkedin}
+          target="_blank"
+          rel="noopener"
+          class="rounded-sm border border-border bg-surface px-4 py-1.5 text-hi transition-colors hover:border-pink hover:text-pink"
+        >
+          <span class="text-dim">[L]</span> LinkedIn ↗
+        </a>
+        <a
+          href={profile.cv}
+          target="_blank"
+          rel="noopener"
+          class="rounded-sm border border-border bg-surface px-4 py-1.5 text-hi transition-colors hover:border-fg"
+        >
+          <span class="text-dim">[C]</span> Télécharger CV
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/95 px-4 py-2 text-xs text-dim sm:px-8">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4">
+      <p>
+        Raccourcis : <span class="text-hi">E</span> email · <span class="text-hi">G</span> github ·
+        <span class="text-hi">L</span> linkedin · <span class="text-hi">C</span> cv
+      </p>
+      <a href="#top" class="transition-colors hover:text-hi">↑ top</a>
+    </div>
+  </footer>
+</Layout>
+
+<script>
+  import { profile } from "../data/profile";
+
+  // Raccourcis clavier (ignorés quand on tape dans l'invite de commande)
+  const keys: Record<string, string> = {
+    e: `mailto:${profile.email}`,
+    g: profile.github,
+    l: profile.linkedin,
+    c: profile.cv,
+  };
+  addEventListener("keydown", (e) => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const url = keys[e.key.toLowerCase()];
+    if (!url) return;
+    if (url.startsWith("mailto:")) location.href = url;
+    else window.open(url, "_blank", "noopener");
+  });
+</script>

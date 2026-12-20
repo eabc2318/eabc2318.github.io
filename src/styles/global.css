@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+/* Fond quasi-noir + 3 couleurs terminal pétantes (jaune, vert, rose) */
+@theme {
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-bg: #000000;
+  --color-surface: #0a0a0c;
+  --color-border: #232329;
+  --color-fg: #b4b4bc;
+  --color-hi: #ffffff;
+  --color-dim: #62626d;
+  --color-yellow: #ffff55;
+  --color-green: #55ff55;
+  --color-pink: #ff55ff;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: var(--color-hi);
+  color: var(--color-bg);
+}
+
+/* Carrousel ASCII infini */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.875rem;
+  animation: marquee 36s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}

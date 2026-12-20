@@ -1,0 +1,88 @@
+---
+import type { Project } from "../data/profile";
+
+interface Props {
+  project: Project;
+  index: number;
+}
+const { project, index } = Astro.props;
+const num = String(index + 1).padStart(2, "0");
+const accent = project.accent ?? "green";
+
+const styles = {
+  yellow: {
+    card: "border-yellow/70 hover:border-yellow",
+    rect: "bg-[#d4a000] text-white [text-shadow:0_1px_1px_rgb(0_0_0/0.6)]",
+  },
+  green: {
+    card: "border-border hover:border-green",
+    rect: "bg-[#00a83f] text-white [text-shadow:0_1px_1px_rgb(0_0_0/0.6)]",
+  },
+  pink: {
+    card: "border-border hover:border-pink",
+    rect: "bg-[#FF10F0] text-white [text-shadow:0_1px_1px_rgb(0_0_0/0.6)]",
+  },
+}[accent];
+---
+
+<article class:list={["flex flex-col justify-between rounded-sm border bg-surface transition-colors", styles.card]}>
+  <!-- En-tête de boîte -->
+  <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+    <h4 class="text-base font-bold text-hi">
+      <span class="font-normal text-dim">[{num}]</span> {project.name}
+    </h4>
+    <div class="flex items-center gap-2">
+      {
+        project.badge && (
+          <span class:list={["px-2 py-0.5 text-[11px] font-medium", styles.rect]}>
+            {project.badge}
+          </span>
+        )
+      }
+      <span class="shrink-0 text-xs text-dim">
+        {project.context} · {project.year}
+      </span>
+    </div>
+  </header>
+
+  <!-- Description -->
+  <div class="flex-1 px-4 py-4">
+    <p class="text-sm leading-relaxed text-fg">{project.desc}</p>
+  </div>
+
+  <!-- Langages / stack & liens en bas de chaque projet -->
+  <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-bg/50 px-4 py-3">
+    <div class="flex flex-wrap gap-1.5 text-xs">
+      {
+        project.stack.map((tech) => (
+          <span class:list={["px-2 py-0.5 font-medium", styles.rect]}>{tech}</span>
+        ))
+      }
+    </div>
+
+    {(project.repo || project.demo) && (
+      <div class="flex shrink-0 items-center gap-2 text-xs">
+        {project.repo && (
+          <a
+            href={project.repo}
+            target="_blank"
+            rel="noopener"
+            class="rounded-sm border border-border bg-bg px-2.5 py-0.5 text-hi transition-colors hover:border-hi"
+          >
+            code ↗
+          </a>
+        )}
+        {project.demo && (
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noopener"
+            class="rounded-sm border border-border bg-bg px-2.5 py-0.5 text-hi transition-colors hover:border-yellow hover:text-yellow"
+          >
+            démo ↗
+          </a>
+        )}
+      </div>
+    )}
+  </footer>
+</article>
